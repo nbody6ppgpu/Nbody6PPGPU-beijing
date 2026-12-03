@@ -18,7 +18,7 @@
      &    NG=132,NL=99,NO=20*MCL+16,NP=32*NTMAX,NQ=31*MMAX,
      &    NS=44*MMAX)
       REAL*4  B,C,D,E,G,L,M,O,P,Q,S
-      INTEGER K,I,NPARTMP(10),KSTAR,NCOMM,IA
+      INTEGER K,I,NPARTMP(10),KSTAR,NCOMM,IA,JJ
       REAL*8 Mdisc
 *
 #ifdef PARALLEL
@@ -73,7 +73,7 @@
       CHARACTER*7 FRAG(2)
       DATA FRAG/'comm.1_','comm.2_'/
       DATA J0/0/
-      SAVE J
+      SAVE JJ
 *
 *       Read or save all COMMON variables (valid for tape or disc).
       IF (II.NE.0) THEN
@@ -84,17 +84,19 @@
          TTOT = CC(158)
          DTADJ = CC(3)
          IF(J0.EQ.0)THEN
-           J = J0
+           JJ = J0
            J0 = 1
          END IF
-         J = J + 1
+         JJ = JJ + 1
          NCOMM = IA(16)
-         IF(MOD(J,NCOMM).EQ.0)THEN
+         IF(MOD(JJ-1,NCOMM).EQ.0)THEN
          call string_left(TCHAR,TTOT,DTADJ)
          write(FILE(JUNIT),118) FRAG(JUNIT),TCHAR
  118     format(A7,A20)
          print*,' MYDUMP ',TTOT,TCHAR,J,FILE(JUNIT)
-      OPEN (UNIT=JUNIT,STATUS='UNKNOWN',FORM='UNFORMATTED',FILE=FILE(JUNIT))
+         IF(FRAG(JUNIT).EQ.'comm.1_')J=1
+         IF(FRAG(JUNIT).EQ.'comm.2_')J=2
+      OPEN (UNIT=J,STATUS='UNKNOWN',FORM='UNFORMATTED',FILE=FILE(JUNIT))
 *
 *     Also write params.h to help data transfer
             NPARTMP(1) = NMAX
@@ -120,7 +122,7 @@
        end if
 *
         if(rank.eq.0)then
-         IF(MOD(J-201,NCOMM).EQ.0)THEN
+         IF(MOD(JJ-1,NCOMM).EQ.0)THEN
         WRITE (J) ((x(k,i),k=1,3),i=1,ntot),((x0(k,i),k=1,3),i=1,ntot),
      *   ((x0dot(k,i),k=1,3),i=1,ntot),((xdot(k,i),k=1,3),i=1,ntot),
      *   ((f(k,i),k=1,3),i=1,ntot),((fdot(k,i),k=1,3),i=1,ntot),
@@ -176,8 +178,8 @@
         write (J) (XMOLDA(i),i=1,ntot),(KWOLDA(i),i=1,ntot),
      &            (XMOLDB(i),i=1,ntot),(KWOLDB(i),i=1,ntot)
 *
-        END FILE JUNIT
-        CLOSE (UNIT=JUNIT)
+        END FILE J
+        CLOSE (UNIT=J)
         END IF
         end if
 *
