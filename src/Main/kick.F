@@ -72,10 +72,15 @@
      *      epsnov,eddfac,gamm1
       common/bse/lambd1,alphac,bhspinfl,kicktype,xk2,xk3,
      *      acc1,acc2,xbeta,xxi,epsnov,eddfac,gamm1
-*
+* Parameters for lognormal kick distribution following Abbas code snippet for MOCCA
+      REAL*8 U1,U2,XZ,VKICK
+      REAL*8 DM_MU,DM_SIGMA,DM_VMAX
+      PARAMATER(DM_MU=5.60D0,DM_SIGMA=0.68D0,
+     &          DM_VMAX=1000.D0)
+      LOGICAL LFLAT,LGNORM     
+* End Parameters for lognormal kick distribution
       REAL*8 VFAC
       REAL*8 DISP0, VK2
-      LOGICAL IFLAT      
 *     Get fallback from hrdiag.f
 *     Safe for parallel
       REAL*8 CONVF,MNUEFF,MNSTYP
@@ -243,14 +248,17 @@ C          VP2 = 2.0*BODY(N+IPAIR)/R(IPAIR)
       ZM = BODY(I)*ZMBAR
       VKICK = 0.D0
 *
-      IFLAT = .FALSE.
-      IF(DISP.LT.-0.01)THEN
-         IF(KW.EQ.13.AND.ZM.GE.1.28) IFLAT = .TRUE.
-         IF(KW.EQ.13.AND.ZM.LT.1.28.AND.ECSIG.LT.-0.01) IFLAT = .TRUE.
-         IF(KW.EQ.14.AND.BHFLAG.GT.0) IFLAT = .TRUE.
+      LFLAT = .FALSE.
+      IF(DISP.GE.-0.1.AND.DISP.LT.-0.01)THEN
+         IF(KW.EQ.13.AND.ZM.GE.1.28) LFLAT = .TRUE.
+         IF(KW.EQ.13.AND.ZM.LT.1.28.AND.ECSIG.LT.-0.01) LFLAT = .TRUE.
+         IF(KW.EQ.14.AND.BHFLAG.GT.0) LFLAT = .TRUE.
       ENDIF
+*      lognormal distribution chosen for input parameter DISP<-0.1
+      LGNORM = .FALSE.
+      IF(DISP.LT.-0.1)LGNORM = .TRUE.
 *
-      IF(IFLAT)THEN
+      IF(LFLAT)THEN
 *
 *       Generate the kick velocity from a flat distribution. 
          DISP0 = ABS(DISP)
@@ -267,7 +275,15 @@ C          VP2 = 2.0*BODY(N+IPAIR)/R(IPAIR)
          VK(3) = SPHI*VKICK
          VK2 = VKICK*VKICK
 
-      ELSE
+        ELSE IF(LGNORM)THEN
+* lognormal kick distribution following Abbas code snippet for MOCCA
+ 11   U1 = RAN2(IDUM1)
+      U2 = RAN2(IDUM1)
+      XZ = DSQRT(-2.D0*DLOG(1.D0-U1))*DCOS(TWOPI*U2)
+      VKICK = DEXP(DM_MU + DM_SIGMA*XZ)
+      IF(VKICK.GT.DM_VMAX) GOTO 11
+*
+        ELSE
 *
 *       Generate the kick velocity using a Maxwellian distribution. 
          DISP0 = MAX(DISP,0.D0)
