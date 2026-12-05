@@ -75,7 +75,7 @@
 * Parameters for lognormal kick distribution following Abbas code snippet for MOCCA
       REAL*8 U1,U2,XZ,VKICK
       REAL*8 DM_MU,DM_SIGMA,DM_VMAX
-      PARAMATER(DM_MU=5.60D0,DM_SIGMA=0.68D0,
+      PARAMETER(DM_MU=5.60D0,DM_SIGMA=0.68D0,
      &          DM_VMAX=1000.D0)
       LOGICAL LFLAT,LGNORM     
 * End Parameters for lognormal kick distribution
@@ -90,6 +90,7 @@
       COMMON /FBACK/ FBFAC,FBTOT,MCO,ECS
       CHARACTER*20 WHICH1
       CHARACTER*15 WHICH
+      DATA TOL /1.D-05/
 *
 *       Set variables with different names in common (RSp Mar23).
       VFAC = VVFAC
@@ -249,14 +250,14 @@ C          VP2 = 2.0*BODY(N+IPAIR)/R(IPAIR)
       VKICK = 0.D0
 *
       LFLAT = .FALSE.
-      IF(DISP.GE.-0.1.AND.DISP.LT.-0.01)THEN
+      IF(DISP.GT.-0.1.AND.DISP.LE.0.D0)THEN
          IF(KW.EQ.13.AND.ZM.GE.1.28) LFLAT = .TRUE.
          IF(KW.EQ.13.AND.ZM.LT.1.28.AND.ECSIG.LT.-0.01) LFLAT = .TRUE.
          IF(KW.EQ.14.AND.BHFLAG.GT.0) LFLAT = .TRUE.
       ENDIF
 *      lognormal distribution chosen for input parameter DISP<-0.1
       LGNORM = .FALSE.
-      IF(DISP.LT.-0.1)LGNORM = .TRUE.
+      IF(DISP.LT.-0.1+TOL)LGNORM = .TRUE.
 *
       IF(LFLAT)THEN
 *

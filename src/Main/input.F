@@ -7,6 +7,7 @@
       INCLUDE 'common6.h'
       EXTERNAL VERIFY
       character*1 level
+      data tol /1.d-05/
 *
 #ifdef PARALLEL
 #define MPIINIT 1
@@ -353,9 +354,9 @@ C      end if
 *
               write(6,"(/,' SSE/BSE/Coll Level = ',A1,/)")level
 *
-          if(disp.lt.0.d0)then
-             if(disp.le.-0.1)print*,' Lognormal Natal Kick for NS'
-             if(-0.1.lt.disp.and.disp.le.-0.01)print*,
+          if(disp.le.0.d0)then
+             if(disp.lt.-0.1+tol)print*,' Lognormal Natal Kick for NS'
+             if(-0.1.lt.disp.and.disp.le.0.d0)print*,
      *          ' Flat distribution of Natal Kick for NS'
           end if
 *
