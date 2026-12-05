@@ -297,7 +297,7 @@ C      end if
           bwind = 0.d0
           flbv = 1.5d0
           kmech = 4
-* Due to Disberg & Mandel 2025, ApJL 989, L8, Table E1 we change disp to 217
+* Due to Disberg & Mandel 2025, ApJL 989, L8, Table E1 we change default disp to 217
 * km/s, because Hobbs et al. 2005 shown to be wrong. RSp Nov. 2026
           disp = 217.d0
           ecsig = 3.d0
@@ -352,7 +352,13 @@ C      end if
               if (iic.ne.0)print*,' incoll: invalid Namelist format'
 *
               write(6,"(/,' SSE/BSE/Coll Level = ',A1,/)")level
-
+*
+          if(disp.lt.0.d0)then
+             if(disp.le.-0.1)print*,' Lognormal Natal Kick for NS'
+             if(-0.1.lt.disp.and.disp.le.-0.01)print*,
+     *          ' Flat distribution of Natal Kick for NS'
+          end if
+*
       write(6,30)ecflag,wdflag,nsflag,psflag,mdflag,bhflag,
      *       kmech,mch,mxns0,mxns1,nwind,bwind,flbv,disp,ecsig,
      *       wdsig1,wdsig2,wdkmax,vvfac,neufac
