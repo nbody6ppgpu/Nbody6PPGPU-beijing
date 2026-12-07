@@ -34,8 +34,18 @@ run_case() {
 fail=0
 
 run_case reject_kz29_out_of_range
-if ! grep -q "FATAL ERROR: KZ(29) must be 0, 1, or 2" "$tmp/reject_kz29_out_of_range.log"; then
+if ! grep -q "FATAL ERROR: KZ(29) must be 0, 1, 2, or 3" "$tmp/reject_kz29_out_of_range.log"; then
   echo "FAIL: reject_kz29_out_of_range did not report the expected FATAL ERROR"
+  fail=1
+fi
+
+run_case reject_kz29_3_reserved
+if ! grep -q "FATAL ERROR: KZ(29)=3 (Robert NS treatment) is not yet implemented" "$tmp/reject_kz29_3_reserved.log"; then
+  echo "FAIL: reject_kz29_3_reserved did not report the expected FATAL ERROR"
+  fail=1
+fi
+if grep -q "PSR PARAMS" "$tmp/reject_kz29_3_reserved.log"; then
+  echo "FAIL: reject_kz29_3_reserved read INPULSAR instead of stopping first"
   fail=1
 fi
 

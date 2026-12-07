@@ -28,9 +28,12 @@
       IF (IIC.NE.0) WRITE (6, '("INPUT: invalid Namelist format")')
 *
 *       Pulsar evolution: KZ(29)=0 off, 1 on (normal PSR birth), 2 on
-*       (AIC NS uses the separate PSRM_* birth distribution).
-      IF(KZ(29).LT.0.OR.KZ(29).GT.2) THEN
-         WRITE(6,*)'FATAL ERROR: KZ(29) must be 0, 1, or 2: ',KZ(29)
+*       (AIC NS uses the separate PSRM_* birth distribution); 1 and 2
+*       select the Chattopadhyay+2020 (Debatri) treatment in pulsar.F.
+*       KZ(29)=3 is reserved for Robert's NS treatment (not yet
+*       implemented; READPULSAR stops the run).
+      IF(KZ(29).LT.0.OR.KZ(29).GT.3) THEN
+         WRITE(6,*)'FATAL ERROR: KZ(29) must be 0, 1, 2, or 3: ',KZ(29)
 #if MPIINIT
          CALL MPI_ABORT(MPI_COMM_WORLD,ierr)
 #else
@@ -420,8 +423,13 @@ C      end if
      &         PSR_PMODE, PSR_BMODE, PSRM_PMODE, PSRM_BMODE,
      &         PSR_ACC_CE
 *
-      IF (KZ(29).LT.0.OR.KZ(29).GT.2) CALL PSRREG_FATAL(
-     &   'KZ(29) must be 0, 1, or 2')
+      IF (KZ(29).LT.0.OR.KZ(29).GT.3) CALL PSRREG_FATAL(
+     &   'KZ(29) must be 0, 1, 2, or 3')
+*       Placeholder: KZ(29)=3 will select Robert's NS treatment. Until
+*       it is implemented, stop here so that the KZ(29).GT.0 hooks of
+*       the Chattopadhyay+2020 treatment never run under this value.
+      IF (KZ(29).EQ.3) CALL PSRREG_FATAL(
+     &   'KZ(29)=3 (Robert NS treatment) is not yet implemented')
       IF (KZ(29).EQ.0) RETURN
       IF (KZ(19).LT.3) CALL PSRREG_FATAL(
      &   'pulsar evolution requires KZ(19)>=3')
