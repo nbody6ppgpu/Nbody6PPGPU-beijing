@@ -54,8 +54,10 @@
       ! new variables for event bank. 14 July 2025 | K.Wu & R.Sp
       REAL*8 LUM_TMP(2), RCC_TMP(2), Mdot_RLOF, Lx, get_Lx
       DATA LUM_TMP, RCC_TMP, Mdot_RLOF /2*0.0D0, 2*0.0D0, 0.0D0/
-      REAL*8 BMAG(NMAX)
-      data BMAG /NMAX*0.0D0/ ! temporary, before NS treatment by Robert finishes
+*     Pulsar: surface magnetic field of components 1,2 (Tesla, as
+*     BMAGNS) for the NEW ROCHE / ROCHE COAL / END ROCHE records;
+*     refreshed by PSRBMAG right before each record is written.
+      REAL*8 BMAG(2)
 *
 *       Set variables with different names in common (RSp Mar23).
       K3 = XK3
@@ -285,6 +287,10 @@
           else
                  Lx = 0.D0
           end if
+*
+*     Pulsar: current field of each component (0 if not a registered NS).
+          CALL PSRBMAG(NAME(J1),BMAG(1))
+          CALL PSRBMAG(NAME(J2),BMAG(2))
 *
           WHICH =' NEW ROCHE  '
           if(rank.eq.0) THEN
@@ -1347,6 +1353,9 @@
      &         ' DM1/2,DT=',3E13.5,
      &         ' AGE Lx Mdot_RLOF ',3E13.5,' COALS, IXXX=',L1,I3)
 *
+*     Pulsar: field before the merger (COAL is called below).
+               CALL PSRBMAG(NAME(J1),BMAG(1))
+               CALL PSRBMAG(NAME(J2),BMAG(2))
                IF(KZ(50).EQ.1.and.rank.eq.0)
      &           WRITE (203,62) WHICH,TTOT,NAME(J1),NAME(J2),
      &            NAME(I),KW1,KW2,KSTAR(I),
@@ -1859,6 +1868,9 @@
             else
                Lx = 0.d0
             end if
+*     Pulsar: field after this step's RLOF spin-up/registry update.
+               CALL PSRBMAG(NAME(J1),BMAG(1))
+               CALL PSRBMAG(NAME(J2),BMAG(2))
                IF(KZ(50).EQ.1.and.rank.eq.0)
      &           WRITE (203,63) WHICH,TTOT,NAME(J1),NAME(J2),
      &            NAME(I),KW1,KW2,KSTAR(I),

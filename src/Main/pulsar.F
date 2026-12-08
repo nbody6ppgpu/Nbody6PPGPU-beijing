@@ -984,6 +984,24 @@
       RETURN
       END
 
+      SUBROUTINE PSRBMAG(NAMEI, BOUT)
+* Read-only lookup for event output: current surface magnetic field
+* (Tesla) of the registered NS NAMEI; 0 if NAMEI is not registered or
+* pulsar evolution is off (KZ(29)=0).
+      INCLUDE 'common6.h'
+      INTEGER NAMEI, PIND
+      REAL*8 BOUT
+      BOUT = 0.0D0
+      IF (KZ(29).LE.0) RETURN
+      DO 10 PIND = 1,NSCOUNT
+         IF (NAMENS(PIND).EQ.NAMEI) THEN
+            BOUT = BMAGNS(PIND)
+            RETURN
+         ENDIF
+   10 CONTINUE
+      RETURN
+      END
+
       SUBROUTINE PSRREG_FATAL(MESSAGE)
 * Nonzero exit in serial and collective termination in MPI builds.
       INCLUDE 'common6.h'
