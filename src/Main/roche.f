@@ -54,8 +54,10 @@
       ! new variables for event bank. 14 July 2025 | K.Wu & R.Sp
       REAL*8 LUM_TMP(2), RCC_TMP(2), Mdot_RLOF, Lx, get_Lx
       DATA LUM_TMP, RCC_TMP, Mdot_RLOF /2*0.0D0, 2*0.0D0, 0.0D0/
-      REAL*8 BMAG(NMAX)
-      data BMAG /NMAX*0.0D0/ ! temporary, before NS treatment by Robert finishes
+*     Pulsar: surface magnetic field of components 1,2 (Tesla, as
+*     BMAGNS) for the NEW ROCHE record; filled from /PSRDAT/ below.
+      REAL*8 BMAG(2)
+      INTEGER KB, JB, PINDB
 *
 *       Set variables with different names in common (RSp Mar23).
       K3 = XK3
@@ -285,6 +287,22 @@
           else
                  Lx = 0.D0
           end if
+*
+*     Pulsar: look up each component in the NS registry (KZ(29)>0);
+*     0 for non-NS components or when pulsar evolution is off.
+          DO 291 KB = 1,2
+             BMAG(KB) = 0.0D0
+             JB = J1
+             IF (KB.EQ.2) JB = J2
+             IF (KZ(29).GT.0) THEN
+                DO 290 PINDB = 1,NSCOUNT
+                   IF (NAMENS(PINDB).EQ.NAME(JB)) THEN
+                      BMAG(KB) = BMAGNS(PINDB)
+                      GOTO 291
+                   ENDIF
+  290           CONTINUE
+             ENDIF
+  291     CONTINUE
 *
           WHICH =' NEW ROCHE  '
           if(rank.eq.0) THEN
