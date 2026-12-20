@@ -283,11 +283,14 @@ cnew-abbas-26/07/2017
               ECDOT = ECDOT + DM*POTJ + 0.5d0*DM*VI2
 *
 *       See whether tidal terms should be included (standard or scaled).
+*       Note: for #14 = 3, 5 or 9 ETIDE is the accumulated tidal work (see
+*       REGCOR_GPU), not the external potential energy, so the energy sum
+*       does not change by DM*PHI_ext and no correction is needed.
               IF (KZ(14).GT.0) THEN
                   IF (KZ(14).LE.2) THEN
                       ECDOT = ECDOT - 0.5d0*DM*(TIDAL(1)*X(1,I)**2 +
      &                                          TIDAL(3)*X(3,I)**2)
-                  ELSE
+                  ELSE IF (KZ(14).EQ.4) THEN
                       BODY(I) = BODY(I) + DM
                       CALL XTRNLV(I,I)
                       ECDOT = ECDOT + HT
