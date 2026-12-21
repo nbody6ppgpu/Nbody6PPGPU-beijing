@@ -31,6 +31,14 @@ On out-of-memory: `--enable-mcmodel=large` + the `OMP_STACKSIZE` above + `ulimit
 | `lagr.7` | Lagrangian radii |
 | `bev.82` | Binary evolution events |
 
+## Test runs: limit output volume
+
+Snapshot output can fill a disk within hours when many test runs execute in parallel: about 40 short N=1000 runs with ANSI output (`KZ(46)=2/4`, files `single.*`/`binary.*`) produced about 260,000 files and 51 GB.
+
+- `KZ(46)>0` writes snapshots every `0.5**KZ(47) * SMAX` (`DTK(KZ(47)+1)` in `intgrt.F`): each step up in `KZ(47)` doubles the output. Unless the test checks snapshot contents, set `KZ(46)=0`, or `KZ(47)=0`; energy checks need only `OUT3`.
+- Before starting a batch, estimate its output size and compare it with the free space (`df -h`). Run large batches on a compute server, not on a laptop or a small development VM.
+- Delete snapshot files that the evidence does not need as soon as a run has been analysed; keep only `OUT3`, logs and scripts.
+
 ## Data analysis
 
 Jupyter notebooks under `examples/`: `01_Basics.ipynb` (basic reading), `02_Hertzsprung–Russell_diagram.ipynb` (HR diagram), `03_HDF5_Basics.ipynb` (HDF5 handling), `readhdf5.ipynb` (reading a single HDF5 file).
