@@ -45,8 +45,12 @@
     5     CONTINUE
    10 CONTINUE
 *
-*       Include any external potentials.
-      IF (KZ(14).GT.0) THEN
+*       Include any external potentials. Not for #14 = 3, 5 or 9: there
+*       ETIDE is the accumulated tidal work (see REGCOR_GPU) and the energy
+*       sum contains no external potential, so the energy corrections
+*       derived from POTS must not contain it either.
+      IF (KZ(14).GT.0.AND.KZ(14).NE.3.AND.KZ(14).NE.5.AND.
+     &    KZ(14).NE.9) THEN
           DO 20 L = 1,NB
               I = JLIST(L)
               CALL XTRNLV(I,I)

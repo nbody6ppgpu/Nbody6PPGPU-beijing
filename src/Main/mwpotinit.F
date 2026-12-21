@@ -8,6 +8,7 @@
       INCLUDE 'MWpotential.h'
       REAL*8 F_MW_UNIT, XI(3), VI(3), FI(3),FDI(3), FRI
       REAL*8 RSCALE, VSCALE, TSCALE
+*     TSCALE is no longer used (see below); kept for the interface.
 
 *     Bulge 
       B_AMP = 1.0 
@@ -46,9 +47,13 @@
 
 *     scale from NB to Astronomical units
       R_KPC = RSCALE/1000.0D0   ! kpc
-      V_PcMyr = VSCALE*1.02269032D0 ! km/s->pc/Myr
-      F_PcMyr2 = RSCALE/(TSCALE*TSCALE) ! pc/Myr^2
-      FD_PcMyr3= F_PcMyr2/TSCALE*1000.0D0 ! pc/Myr^3
+*     Derive the force units from RSCALE & VSCALE (NB units have T = R/V)
+*     instead of TSCALE: F_MW_UNIT = (220 km/s)^2/(8 kpc) assumes a year
+*     of 365.25 d, whereas TSCALE uses the year in UNITS. Mixing the two
+*     would rescale the galactic force by the squared ratio of the years.
+      V_PcMyr = VSCALE*1.0227122D0 ! km/s->pc/Myr (365.25 d)
+      F_PcMyr2 = V_PcMyr*V_PcMyr/RSCALE ! pc/Myr^2
+      FD_PcMyr3= F_PcMyr2*V_PcMyr/RSCALE*1000.0D0 ! pc/Myr^3
       P_kpcPcMyr2= F_PcMyr2*R_KPC !pc^2/Myr^2
 
       call mwpotinitPartTwo()

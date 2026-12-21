@@ -238,7 +238,9 @@
 #ifdef TT
       IF (KZ(14).GT.0.AND.KZ(14).LT.3) THEN
 #else
-      IF (KZ(14).GT.0) THEN
+*       Exclude #14 = 3 & 5: ETIDE is accumulated tidal work, so removing
+*       a body does not change the energy sum by its external potential.
+      IF (KZ(14).GT.0.AND.KZ(14).NE.3.AND.KZ(14).NE.5) THEN
 #endif
           CALL XTRNLV(I,I)
           ZK = ZK + HT
