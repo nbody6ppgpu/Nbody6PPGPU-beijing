@@ -283,6 +283,14 @@ C          VP2 = 2.0*BODY(N+IPAIR)/R(IPAIR)
       XZ = DSQRT(-2.D0*DLOG(1.D0-U1))*DCOS(TWOPI*U2)
       VKICK = DEXP(DM_MU + DM_SIGMA*XZ)
       IF(VKICK.GT.DM_VMAX) GOTO 11
+         THETA = RAN2(IDUM1)*TWOPI
+         SPHI = RAN2(IDUM1)
+         X1 = ASIN(SPHI)
+         CPHI = COS(X1)
+         VK(1) = COS(THETA)*CPHI*VKICK
+         VK(2) = SIN(THETA)*CPHI*VKICK
+         VK(3) = SPHI*VKICK
+         VK2 = VKICK*VKICK
 *
         ELSE
 *
