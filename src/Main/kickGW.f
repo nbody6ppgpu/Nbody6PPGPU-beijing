@@ -47,9 +47,10 @@
          !SPIN(I1) = 0.5
          !SPIN(I2) = 0.5
 
-         acosa = -1. + 2.*RAN2(IDUM1)
-         acosb = -1. + 2.*RAN2(IDUM1) 
-         acosg = -1. + 2.*RAN2(IDUM1)
+         KDUM = IDUM1
+         acosa = -1. + 2.*RAN2(KDUM)
+         acosb = -1. + 2.*RAN2(KDUM) 
+         acosg = -1. + 2.*RAN2(KDUM)
 
          VKICK = 0.0
          mfinal= 0.0
@@ -71,7 +72,7 @@
          abh2 = ASPN(I2)
          
          CALL GWKICKS(mbh1, mbh2 ,abh1 ,abh2, QR,
-     &              acosa, acosb, acosg, VKICK, mfinal, sfinal)
+     &              acosa, acosb, acosg, VKICK, mfinal, sfinal, kdum)
          
          ASPN(I1) = sfinal
          ASPN(I2) = sfinal
@@ -182,6 +183,7 @@
 
       NKICK = NKICK + 1
 
+      IDUM1 = KDUM
       
       RETURN
 *
@@ -192,7 +194,7 @@
       
 
       SUBROUTINE GWKICKS(m1, m2, a1, a2, q, cosa, cosb, cosg,
-     &  vkick,mfina,sfina)
+     &  vkick,mfina,sfina,kdum)
       
 ******* CALCULATION OF KICKS ACCORDING TO CAMPANELLI, LOUSTO, ZLOCHOWER, ETC.. SEE ARCA SEDDA ET AL (2020) ***************
       REAL *8 m1, m2, a1, a2, q, cosa, cosb, cosg
@@ -207,8 +209,9 @@
       REAL *8 rnd
       REAL *8 mfina, sfina
       
-      PARAMETER(M_PI=3.1415)
-      
+*      PARAMETER(M_PI=3.1415)
+      PI = 4.D0*DATAN(1.D0)    
+*
       sina = sin(acos(cosa))
       sinb = sin(acos(cosb))
       sing = sin(acos(cosg))
@@ -228,24 +231,22 @@
       
       Deltaper  = sqrt(Deltaper1*Deltaper1 + Deltaper2*Deltaper2)
 
-      CALL RANDOM_NUMBER(rnd)
-      dir1 = rnd
-      CALL RANDOM_NUMBER(rnd)
-      pm   = 1.-2.*rnd
+*     CALL RANDOM_NUMBER(rnd)
+      dir1 = ran2(kdum)
+*     CALL RANDOM_NUMBER(rnd)
+      pm   = 1.-2.*ran2(kdum)
       dir2 = abs(pm)/pm * sqrt(1.-dir1*dir1)
       dir  = sqrt(dir1*dir1 + dir2*dir2)
       
-      
       SEpar = 2.*(a2par + q*q*a1par)/((1.+q)*(1.+q))
       
-      
       PHI = (Deltaper1*dir1 + Deltaper2*dir2)/(Deltaper * dir)
-      CALL RANDOM_NUMBER(rnd)
-      PHI1= 2.*M_PI*rnd
+*     CALL RANDOM_NUMBER(rnd)
+      PHI1= 2.*PI*ran2(kdum)
       A = 1.2E4 ! km/s  
       B = -0.93 ! adim
       H = 6.9E3 !km/s
-      XI= 145.*M_PI/180. !degrees 
+      XI= 145.*PI/180. !degrees 
       V11 = 3677.76 ! km/s
       VA  = 2481.21 ! km/s
       VB  = 1792.45 ! km/s
