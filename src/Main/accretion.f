@@ -23,8 +23,8 @@
       INTEGER ii, L, KW
 *      LOGICAL is_active
 *
-*     Time when accretion gets 'switched on' 
-      t_diss_on = 0.125 
+*     Time when accretion gets 'switched on' read as input
+*     t_diss_on = 0.125 
 *
       kw=-1
 *     Update total time:

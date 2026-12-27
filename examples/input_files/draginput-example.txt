@@ -1,0 +1,36 @@
+
+An example of data choice for runs including an AGN disk (Gaia Fabj, 2020 and Panamarev et al. 2018)
+
+
+cmbh=0.1,EPS_bh=0.0,RACCR=0.0003,qzero=0.01,dragf=111,rcrit=0.0257314,Mdisc=0.01,HZ=0.001,
+m_bulge=3255.8,a_bulge=0.0,b_bulge=4.71,mdisk=20930.2,a_disk=518.1,b_disk=4.71,
+m_halo=162790.7,a_halo=0.0,b_halo=3925.0,r_scale=0.0,q_scale=0.0,v_nod=0.0,
+irot_opt=0,t_diss_on=0.0,ROTOUT=0 /
+
+
+* Masses and scaling radii for bulge, disk, halo in NB units (see below in phys. units)
+
+CMBH - mass of the central massive black hole (CMBH)
+EPS_bh - CMBH softening
+RACCR - accretion radius in units of influence radius of the CMBH
+qzero - (0.01) q_tot for 4k stars (if 0 drag force is not used)
+rcrit - critical radius where vertical self-gravity of the accretion disk (AD) balances that of the CMBH
+Mdisc - mass of the AD
+HZ - half-thickness of the AD in units of the disk radius
+dragf - (111) all contributions, (11) dyn friction, (1) geometric
+irot_opt - rotation curve choice of AGN disk, 1: Keplerian, 2: include stellar mass, 3,9: P-gradient included
+t_diss_on - start accretion and TDE, and dissipation (now input parameter not hard coded in accretion.f)
+ROTOUT - 1: output of disk rotation curve
+All parameters are in N-body units (except RACCR and HZ)
+
+Parameters for bulge, disk and halo are in solar mases and kpc
+
+1.4E+10         0.0     0.3
+9.0E+10         3.3     0.3
+7.0E+11         0.0    25.0
+
+ ----------------------------------(Dauphole & Colin 1995)
+ m_bulge a_bulge b_bulge
+ m_disk  a_disk  b_disk
+ m_halo  a_halo  b_halo
+

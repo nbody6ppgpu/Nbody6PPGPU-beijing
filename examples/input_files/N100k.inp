@@ -18,6 +18,9 @@ Level='C' /
 
 &INCOLL /
 
+&DRAGINPUT
+CMBH=0.10,EPS_bh=0.0,raccr=0.0003,qzero=0.0,idragf=0,r_crit=0.0257314,Mdisc=0.00,HZ=0.001,m_bulge=0.0,a_bulge=0.0,b_bulge=0.0,m_disk=0.0,a_disk=0.0,b_disk=0.0,m_halo=0.0,a_halo=0.0,b_halo=0.0,r_scale=0.0,q_scale=0.0,v_nod=0.0,irot_opt=2,t_diss_on=0.125,ROTOUT=1 /
+
 &INDATA 
 ALPHAS=2.35,BODY1=150.0,BODYN=0.08,NBIN0=5000,NHI0=0,ZMET=0.001,EPOCH0=0,DTPLOT=1.0 /
 
