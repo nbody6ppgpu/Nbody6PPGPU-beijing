@@ -841,7 +841,7 @@ C     &           + XREL(3,IM)*VREL(3,IM)
       M0 = BODY0(I)*MSCALE_OUT
       M18 = BODY(I)*MSCALE_OUT
       CALL STAR(KW,M0,M18,TM,TN,TSCLS,LUMS,GB,ZPARS)
-      CALL HRDIAG(M0,AGE,M18,TM,TN,TSCLS,LUM8,GB,ZPARS,
+      CALL HRDIAG(M0,AGE,M18,TM,TN,TSCLS,LUMS,GB,ZPARS,
      &     RM8,LUM8,KW,MC8,RCC8,ME8,RE8,K2)
 *     Temperature (Solar temperature got from Williams, D. R. (1 July 2013). "Sun Fact Sheet". NASA. Retrieved 12 August 2013.)
       TE = REAL(5778*(LUM8/(RM8*RM8))**0.25)
