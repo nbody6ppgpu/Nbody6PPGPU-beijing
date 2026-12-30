@@ -35,8 +35,13 @@
       REAL*8 PSRALPHA, MYR_IN_SEC
       PARAMETER(PSRALPHA=1.5708D0, MYR_IN_SEC=3.1536D13)
 *
-      REAL*8 MCH
-      PARAMETER(MCH=1.44D0)
+*       Common Block read in READSE (gives mch).
+      integer ecflag,wdflag,nsflag,psflag,mdflag,bhflag,kmech,idum
+      real*8 mch,mxns0,mxns1,nwind,bwind,flbv,disp,ecsig,
+     *       wdsig1,wdsig2,wdkmax,vvfac,zmetal,neufac
+      common/sse/ecflag,wdflag,nsflag,psflag,mdflag,bhflag,
+     *       kmech,idum,mch,mxns0,mxns1,nwind,bwind,flbv,disp,ecsig,
+     *       wdsig1,wdsig2,wdkmax,vvfac,zmetal,neufac
       REAL*8 K2,K3,BETA,XI,AURSUN
       PARAMETER(AURSUN=214.95D0)
       REAL*8 MLWIND,RL

@@ -10,9 +10,15 @@
       integer kw
 *
       real*8 mass,mt,tm,tn,tscls(20),lums(10),GB(10),zpars(20)
-      real*8 tgb,tbagb,mch,mcmax,mc1,mc2,mcbagb,dx,am
+      real*8 tgb,tbagb,mcmax,mc1,mc2,mcbagb,dx,am
       real*8 lambda,tau,mtc,mass0
-      parameter(mch=1.44d0)
+*       Common Block read in READSE (gives mch).
+      integer ecflag,wdflag,nsflag,psflag,mdflag,bhflag,kmech,idum
+      real*8 mch,mxns0,mxns1,nwind,bwind,flbv,disp,ecsig,
+     *       wdsig1,wdsig2,wdkmax,vvfac,zmetal,neufac
+      common/sse/ecflag,wdflag,nsflag,psflag,mdflag,bhflag,
+     *       kmech,idum,mch,mxns0,mxns1,nwind,bwind,flbv,disp,ecsig,
+     *       wdsig1,wdsig2,wdkmax,vvfac,zmetal,neufac
 *
       real*8 lzamsf,lzahbf,lzhef
       real*8 tbgbf,thookf,tHef,themsf,mcgbf,mcagbf,mcheif,mcgbtf

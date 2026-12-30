@@ -8,12 +8,18 @@
       REAL*8 TSCLS(20),LUMS(10),GB(10),TM,TN
       REAL*8 M0,M1,RM,LUM,AGE,MC,RCC
       REAL*8 MENV,RENV,K2,K3
-      PARAMETER(K3=0.21D0)
+*       Common Block read in READSE (gives xk3).
+      integer bhspinfl,kicktype
+      real*8 lambd1,alphac,xk2,xk3,acc1,acc2,xbeta,xxi,
+     *      epsnov,eddfac,gamm1
+      common/bse/lambd1,alphac,bhspinfl,kicktype,xk2,xk3,
+     *      acc1,acc2,xbeta,xxi,epsnov,eddfac,gamm1
       REAL*8 JSPIN,OSPIN
       REAL*8 VROTF
       EXTERNAL VROTF
 *
 *
+      K3 = XK3
 *       Initialize mass loss variables & counters.
       TPHYS = 0.d0
       ZMRG = 0.d0
