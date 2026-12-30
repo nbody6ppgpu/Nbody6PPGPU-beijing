@@ -7,6 +7,10 @@
       INCLUDE 'common6.h'
       COMMON/POTDEN/  RHO(NMAX),XNDBL(NMAX),PHIDBL(NMAX)
       logical iscale
+#ifndef GPU
+      REAL*8 SHPOT(NMAX)
+      SAVE SHPOT
+#endif
 *
 *
 *       Sum the total energy of regularized pairs.
@@ -62,8 +66,9 @@
       POT = 0.5*POT
 
 #else
+*       Store the terms and sum them serially below (as in ENERGY_MPI), so
+*       the total and hence SCALE do not depend on the number of threads.
 !$omp parallel do private(I,JMIN,IPAIR,POTI,POTJ,A1,A2,A3,A4) 
-!$omp& reduction(+:POT)
       DO 20 I = 1,NTOT
          JMIN = I + 1
          IF (I.LE.2*NPAIRS) THEN
@@ -94,9 +99,12 @@
  30      CONTINUE
 *     Store potential in shared vector first (R.Sp.)
          PHIDBL(I) = -POTI
-         POT = POT + BODY(I)*POTJ
+         SHPOT(I) = BODY(I)*POTJ
    20 CONTINUE
 !$omp end parallel do
+      DO 25 I = 1,NTOT
+         POT = POT + SHPOT(I)
+   25 CONTINUE
 #endif
 
 *
