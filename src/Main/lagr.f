@@ -265,8 +265,10 @@
 *     Cumulate average tangential velocity in shell, mass weighted
             VTAVE(K,J) = VTAVE(K,J) + BODY(IM)*VTI(K,I)
          END DO
-*     X-Y plane projected position square
-         RR12 = X(1,IM)**2 + X(2,IM)**2
+*     X-Y plane projected position square (relative to the centre C)
+         XC1 = X(1,IM) - C(1)
+         XC2 = X(2,IM) - C(2)
+         RR12 = XC1**2 + XC2**2
 *     X-Y plane radial velocity value * sqrt(RR12) 
          XR12 = 0.D0
          DO K = 1,2
@@ -276,11 +278,11 @@
          XSIGN = 0.0D0
          VROTM = 0.0D0
          IF (RR12.GT.0.0D0) THEN
-            VROT1 = XDOT(1,IM) - XR12/RR12*X(1,IM)
-            VROT2 = XDOT(2,IM) - XR12/RR12*X(2,IM)
+            VROT1 = XDOT(1,IM) - XR12/RR12*XC1
+            VROT2 = XDOT(2,IM) - XR12/RR12*XC2
 *     Rotational direction sign
-            XSIGN = VROT1*X(2,IM)/DSQRT(RR12) -
-     &           VROT2*X(1,IM)/DSQRT(RR12)
+            XSIGN = VROT1*XC2/DSQRT(RR12) -
+     &           VROT2*XC1/DSQRT(RR12)
             VROTM = DSQRT(VROT1**2+VROT2**2)
          END IF
 *     Cumulate average rotational velocity in shell, mass weighted
@@ -343,6 +345,9 @@
             V_CORE(K) = V_CORE(K)/AVMRC
             V_COREV = V_COREV + V_CORE(K)*V_CORE(K)
          END DO
+*     Speeds, not squares (same as VTAVEV & VAVEV of the shells).
+         VT_COREV = SQRT(VT_COREV)
+         V_COREV = SQRT(V_COREV)
          VROTC = VROTC/AVMRC
       END IF
 
