@@ -212,6 +212,13 @@
             NPARTC(J) = NPARTC(J-1)
          END IF
 *
+*     One massive particle may span several mass fractions: these share the
+*     same radius (empty shell for KZ(7) = 2 & 3).
+         IF (J.GT.1.AND.ZM.GE.FLAGR(J)*ZMASS0) THEN
+            RLAGR(J) = RLAGR(J-1)
+            GO TO 15
+         END IF
+*
  20      I = I + 1
 *     If reach last particle finish the loop
          IF(I.GT.NP) THEN
@@ -442,10 +449,29 @@
 
       IF (KZ(8).GT.0) THEN
 *  Determine the Lagrangian radii for singles and binaries separately.
+*     Skip ghosts outside the outermost real single or binary.
+ 33      IF (NSNGL.GT.0) THEN
+            IF (BODY(ISLIST(NSNGL)).EQ.0.0D0) THEN
+               NSNGL = NSNGL - 1
+               GO TO 33
+            END IF
+         END IF
+ 34      IF (NBIN.GT.0) THEN
+            IF (BODY(IBLIST(NBIN)).EQ.0.0D0) THEN
+               NBIN = NBIN - 1
+               GO TO 34
+            END IF
+         END IF
+*
          ZMS = 0.0D0
          I = 0
 *
+         IF (NSNGL.GT.0) THEN
          DO 17 J = 1, NLENS
+            IF (J.GT.1.AND.ZMS.GE.FLAGR(J)*ZSMASS0) THEN
+               RSLAGR(J) = RSLAGR(J-1)
+               GO TO 17
+            END IF
  21         I = I + 1
             IF(I.GT.NSNGL) THEN
                RSLAGR(J) = RSLAGR(J-1)
@@ -457,12 +483,17 @@
             IF (I.LT.NSNGL.AND.ZMS.LT.FLAGR(J)*ZSMASS0) GO TO 21
             RSLAGR(J) = SQRT(RSNGL(I))
  17      CONTINUE
+         END IF
 *
-         IF (NPAIRS.GT.0) THEN
+         IF (NBIN.GT.0) THEN
          ZMB = 0.0D0
          I = 0
 *     
          DO 18 J = 1, NLENS
+            IF (J.GT.1.AND.ZMB.GE.FLAGR(J)*ZBMASS0) THEN
+               RBLAGR(J) = RBLAGR(J-1)
+               GO TO 18
+            END IF
  22         I = I + 1
             IF(I.GT.NBIN) THEN
                RBLAGR(J) = RBLAGR(J-1)
