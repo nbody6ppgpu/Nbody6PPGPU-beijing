@@ -131,11 +131,17 @@
                   END IF
                end if
                if(rank.eq.0) then
+#ifdef H5OUTPUT
                   IF(KZ(46).EQ.1.OR.KZ(46).EQ.3) THEN
                      call custom_update_file(TTOT,DELTAT)
                   ELSE IF(KZ(46).EQ.2.OR.KZ(46).EQ.4) THEN
                      call custom_update_file(TTOT,DTOUT)
                   END IF
+#else
+*     Without HDF5 every output is a separate file named after its time:
+*     DTOUT sets the digits of the name (DELTAT would let names collide).
+                  call custom_update_file(TTOT,DTOUT)
+#endif
                end if
                CALL custom_output(NXTLEN,NXTLST,
      &              NXTLIMIT,NGHOSTS)
@@ -153,11 +159,15 @@
          END IF
 
          IF(rank.eq.0.and.TOFF+TIME.NE.0.D0) THEN
+#ifdef H5OUTPUT
             IF(KZ(46).EQ.1.OR.KZ(46).EQ.3) THEN
                call custom_update_file(TTOT,DELTAT)
             ELSE IF(KZ(46).EQ.2.OR.KZ(46).EQ.4) THEN
                call custom_update_file(TTOT,DTOUT)
             END IF
+#else
+            IF(KZ(46).GT.0) call custom_update_file(TTOT,DTOUT)
+#endif
          END IF
 
 
