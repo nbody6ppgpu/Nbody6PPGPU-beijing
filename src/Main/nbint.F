@@ -24,7 +24,7 @@
          NNB = LIST(1,I)         
          FIRR(1:3,II) = 0.0D0
          FD(1:3,II) = 0.0D0
-         IF(NNB.EQ.0) IMINR_LOC(I) = -1
+         IF(NNB.EQ.0) IMINR_LOC(II) = -1
          RIJMIN = 1.E20
 *     Perform only extended neighbour loop if GPU has been used.
          DO L = 2, NNB + 1
