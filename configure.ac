@@ -151,7 +151,8 @@ AC_ARG_ENABLE([hdf5],
 default, since all current output formats are built on it and the legacy
 ASCII output is unmaintained; disabling it is NOT recommended.
 (Ref: Cai, Maxwell, et al., 2015, submitted)])],
-     [],
+     [AS_CASE([$enableval], [yes|no], [],
+       [AC_MSG_ERROR([bad value $enableval for --enable-hdf5; to select an HDF5 installation, set H5FC=/path/to/h5fc instead])])],
      [enable_hdf5=yes])
 
 AC_ARG_VAR([H5FC], [HDF5 Fortran wrapper used to discover the serial HDF5 installation])
@@ -227,6 +228,14 @@ HDF5_LIBS=
 HDF5_PARALLEL=disabled
 
 AS_IF([test "x$enable_hdf5" != xno], [
+  # AC_PATH_PROG only honours a preset H5FC that is an absolute path; any other
+  # value is silently replaced by the first h5fc in PATH.  Resolve it here.
+  AS_CASE([$H5FC], [''|/*], [],
+    [hdf5_h5fc=`command -v "$H5FC" 2>/dev/null`
+     AS_CASE([$hdf5_h5fc],
+       [/*], [H5FC=$hdf5_h5fc],
+       [*/*], [H5FC=`pwd`/$hdf5_h5fc],
+       [AC_MSG_ERROR([H5FC=$H5FC is not an executable file or a command in PATH])])])
   AC_PATH_PROG([H5FC], [h5fc], [none])
   AS_IF([test "x$H5FC" = xnone],
     [AC_MSG_FAILURE(

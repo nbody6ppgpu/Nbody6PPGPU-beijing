@@ -515,11 +515,13 @@ c$$$     &           nmerge,name(j1),name(j2),name(icm)
       if(rank.eq.0)then
          IF(TTOT.EQ.0.0.AND.KZ(46).GT.0.AND.KZ(40).EQ.0)
      &     PRINT*,' Warning no higher derivs initially in CUSTOM output'
+#ifdef H5OUTPUT
          IF(KZ(46).EQ.1.OR.KZ(46).EQ.3) THEN
             if(TTOT.GT.0.0D0) THEN
                call custom_update_file(TTOT,DELTAT)
             END IF
          END IF
+#endif
 *
 *     Split the conf.3 files by time
          call string_left(TCHAR,TTOT,DELTAT)

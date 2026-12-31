@@ -3299,7 +3299,12 @@ fi
 # Check whether --enable-hdf5 was given.
 if test ${enable_hdf5+y}
 then :
-  enableval=$enable_hdf5;
+  enableval=$enable_hdf5; case $enableval in #(
+  yes|no) :
+     ;; #(
+  *) :
+    as_fn_error $? "bad value $enableval for --enable-hdf5; to select an HDF5 installation, set H5FC=/path/to/h5fc instead" "$LINENO" 5 ;;
+esac
 else $as_nop
   enable_hdf5=yes
 fi
@@ -4238,6 +4243,22 @@ HDF5_PARALLEL=disabled
 if test "x$enable_hdf5" != xno
 then :
 
+  # AC_PATH_PROG only honours a preset H5FC that is an absolute path; any other
+  # value is silently replaced by the first h5fc in PATH.  Resolve it here.
+  case $H5FC in #(
+  ''|/*) :
+     ;; #(
+  *) :
+    hdf5_h5fc=`command -v "$H5FC" 2>/dev/null`
+     case $hdf5_h5fc in #(
+  /*) :
+    H5FC=$hdf5_h5fc ;; #(
+  */*) :
+    H5FC=`pwd`/$hdf5_h5fc ;; #(
+  *) :
+    as_fn_error $? "H5FC=$H5FC is not an executable file or a command in PATH" "$LINENO" 5 ;;
+esac ;;
+esac
   # Extract the first word of "h5fc", so it can be a program name with args.
 set dummy h5fc; ac_word=$2
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
