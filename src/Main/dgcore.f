@@ -16,8 +16,15 @@
       parameter(cvhe=3.1d+07,cvc=8.27d+06,cvne=7.44d+06)
       real*8 ehe,ec,ene
       parameter(ehe=5.812d+17,ec=2.21d+17,ene=2.06d+17)
-      real*8 the,tc,gmr,mch
-      parameter(the=1.0d+08,tc=1.0d+09,gmr=1.906d+15,mch=1.44d0)
+      real*8 the,tc,gmr
+      parameter(the=1.0d+08,tc=1.0d+09,gmr=1.906d+15)
+*       Common Block read in READSE (gives mch).
+      integer ecflag,wdflag,nsflag,psflag,mdflag,bhflag,kmech,idum
+      real*8 mch,mxns0,mxns1,nwind,bwind,flbv,disp,ecsig,
+     *       wdsig1,wdsig2,wdkmax,vvfac,zmetal,neufac
+      common/sse/ecflag,wdflag,nsflag,psflag,mdflag,bhflag,
+     *       kmech,idum,mch,mxns0,mxns1,nwind,bwind,flbv,disp,ecsig,
+     *       wdsig1,wdsig2,wdkmax,vvfac,zmetal,neufac
 *
       real*8 corerd
       external corerd

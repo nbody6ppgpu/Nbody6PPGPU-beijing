@@ -35,8 +35,13 @@
       REAL*8 PSRALPHA, MYR_IN_SEC
       PARAMETER(PSRALPHA=1.5708D0, MYR_IN_SEC=3.1536D13)
 *
-      REAL*8 MCH
-      PARAMETER(MCH=1.44D0)
+*       Common Block read in READSE (gives mch).
+      integer ecflag,wdflag,nsflag,psflag,mdflag,bhflag,kmech,idum
+      real*8 mch,mxns0,mxns1,nwind,bwind,flbv,disp,ecsig,
+     *       wdsig1,wdsig2,wdkmax,vvfac,zmetal,neufac
+      common/sse/ecflag,wdflag,nsflag,psflag,mdflag,bhflag,
+     *       kmech,idum,mch,mxns0,mxns1,nwind,bwind,flbv,disp,ecsig,
+     *       wdsig1,wdsig2,wdkmax,vvfac,zmetal,neufac
       REAL*8 K2,K3,BETA,XI,AURSUN
       PARAMETER(AURSUN=214.95D0)
       REAL*8 MLWIND,RL
@@ -947,7 +952,7 @@
 *
             IF(KST.EQ.11.AND.DM22.GT.0.4D0*DME/EDDFAC) KST = 12
             IF((KST.EQ.10.OR.KST.EQ.11).AND.MT2.GE.MCH)THEN
-               DM1 = MCH - MASS(2) + KM*DMS(2)
+               DM1 = MAX(MCH - MASS(2) + KM*DMS(2),0.D0)
                MASS(1) = MASS(1) - DM1 - KM*DMS(1)
                MASS(2) = 0.D0
                KW1 = KSTAR(J1)

@@ -7,10 +7,16 @@
       real*8 mass,mc,menv,r,rc,renv,lum,ospin,k2,q
       real*8 sep,ecc,oorb,delet1,dspin,eqspin,djt
       real*8 renvk,rg2,k3
-      PARAMETER(K3=0.21D0)
+*       Common Block read in READSE (gives xk3).
+      integer bhspinfl,kicktype
+      real*8 lambd1,alphac,xk2,xk3,acc1,acc2,xbeta,xxi,
+     *      epsnov,eddfac,gamm1
+      common/bse/lambd1,alphac,bhspinfl,kicktype,xk2,xk3,
+     *      acc1,acc2,xbeta,xxi,epsnov,eddfac,gamm1
       real*8 ecc2,omecc2,sqome2,sqome3,raa2,raa6,twopi
       real*8 f1,f2,f3,f4,f5,tc,fc,tcqr,ttid
 *
+      k3 = xk3
       ecc2 = ecc*ecc
       omecc2 = 1.d0 - ecc2
       sqome2 = SQRT(omecc2)

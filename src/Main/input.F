@@ -343,13 +343,14 @@ C      end if
 #endif
       END IF
 *       Following Parameters defined independently of Level.
+*       Needed by star.f and bsetid.f also for LEVEL = '0'.
+      mch = 1.44d0
+      xk3 = 0.21d0     !  xk3 = k3 in mdot, roche, bsetid, instar
       IF(LEVEL.NE.'0') THEN        
-          mch = 1.44
           mxns0 = 1.8d0
           mxns1 = 2.5d0
 *
           xk2 = 0.21d0     !  xk2 = k2,k21,k22 argument hrdiag
-          xk3 = 0.21d0     !  xk3 = k3 in mdot, roche
           acc1 = 3.920659d8
           acc2 = 1.5d0
 *
