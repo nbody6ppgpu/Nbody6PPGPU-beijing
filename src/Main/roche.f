@@ -952,7 +952,7 @@
 *
             IF(KST.EQ.11.AND.DM22.GT.0.4D0*DME/EDDFAC) KST = 12
             IF((KST.EQ.10.OR.KST.EQ.11).AND.MT2.GE.MCH)THEN
-               DM1 = MCH - MASS(2) + KM*DMS(2)
+               DM1 = MAX(MCH - MASS(2) + KM*DMS(2),0.D0)
                MASS(1) = MASS(1) - DM1 - KM*DMS(1)
                MASS(2) = 0.D0
                KW1 = KSTAR(J1)
