@@ -13,11 +13,15 @@ import tempfile
 
 
 NLAGR = 18
+FRACTIONS = [
+    0.001, 0.003, 0.005, 0.01, 0.03, 0.05, 0.1, 0.2, 0.3,
+    0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.99, 1.0,
+]
 ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / "examples" / "input_files" / "N1k_1Myr.inp"
 
 
-def make_input(kz7: int) -> str:
+def make_input(kz7: int, nrand: int | None = None) -> str:
     source = INPUT.read_text(encoding="utf-8")
 
     def replace_kz(match: re.Match[str]) -> str:
@@ -35,11 +39,17 @@ def make_input(kz7: int) -> str:
     source, count = re.subn(r"TCRIT=100\.0", "TCRIT=0.01", source, count=1)
     if count != 1:
         raise AssertionError("TCRIT was not found")
+    if nrand is not None:
+        source, count = re.subn(r"NRAND=\d+", f"NRAND={nrand}", source, count=1)
+        if count != 1:
+            raise AssertionError("NRAND was not found")
     return source
 
 
-def run_case(binary: Path, kz7: int, parent: Path) -> tuple[list[float], str]:
-    run_dir = parent / f"kz{kz7}"
+def run_case(
+    binary: Path, kz7: int, parent: Path, nrand: int | None = None
+) -> tuple[list[float], str]:
+    run_dir = parent / f"kz{kz7}_{nrand}"
     run_dir.mkdir()
     environment = os.environ.copy()
     environment.update(
@@ -48,7 +58,7 @@ def run_case(binary: Path, kz7: int, parent: Path) -> tuple[list[float], str]:
     )
     result = subprocess.run(
         [str(binary)],
-        input=make_input(kz7),
+        input=make_input(kz7, nrand),
         text=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -89,6 +99,33 @@ def validate_disabled_binary_radii(record: list[float]) -> None:
     }.items():
         if any(value != 0.0 for value in values):
             raise AssertionError(f"KZ(8)=0 {name} columns must be zero")
+
+
+def validate_core_speed(record: list[float]) -> None:
+    # The '<RC' column follows the NLAGR mass fractions of each quantity.
+    core = {name: record[start + NLAGR] for name, start in
+            {"vx": 94, "vy": 113, "vz": 132, "v": 151}.items()}
+    assert_close(
+        "core speed",
+        core["v"],
+        math.sqrt(sum(core[name] ** 2 for name in ("vx", "vy", "vz"))),
+    )
+
+
+def validate_spanned_radii(record: list[float], fractions: list[float]) -> None:
+    # Shell statistics only (KZ(7)=2,3), before any mass loss (total mass 1).
+    radii = group(record, 1)
+    mean_mass = group(record, 56)
+    count = group(record, 75)
+    enclosed = 0.0
+    spanned = 0
+    for index in range(NLAGR):
+        if index and enclosed >= fractions[index]:
+            spanned += 1
+            assert_close(f"spanned radius[{index}]", radii[index], radii[index - 1])
+        enclosed += mean_mass[index] * count[index]
+    if spanned == 0:
+        raise AssertionError("No spanned mass fraction in this input")
 
 
 def assert_close(name: str, actual: float, expected: float) -> None:
@@ -241,9 +278,14 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="nbody-lagr-") as temporary:
         shell, _ = run_case(binary, 3, Path(temporary))
         validate_disabled_binary_radii(shell)
+        validate_core_speed(shell)
+        # With this seed one star spans the 0.3% and 0.5% mass fractions at T=0.
+        spanned, _ = run_case(binary, 3, Path(temporary), nrand=2)
+        validate_spanned_radii(spanned, FRACTIONS)
         for kz7 in (4, 5):
             cumulative, output = run_case(binary, kz7, Path(temporary))
             validate_disabled_binary_radii(cumulative)
+            validate_core_speed(cumulative)
             validate_cumulative(shell, cumulative)
             validate_main_output(output)
     print("KZ(7)>=4 statistics and KZ(8)=0 radii passed")
