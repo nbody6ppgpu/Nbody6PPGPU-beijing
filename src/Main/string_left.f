@@ -10,13 +10,13 @@
 *     Counts for decimal number precision
       ip = 0
       dtmp = dt
- 2    if(dtmp-int(dtmp).ne.0.D0) then
+ 2    if(dtmp-dint(dtmp).ne.0.D0) then
          ip = ip + 1
          dtmp = dtmp*10.D0
          go to 2
       end if
 
-      if(ip.gt.10) then
+      if(ip.ge.10) then
          write(form,'(A5,I2,A1)') '(F20.',ip,')'
       else
          write(form,'(A5,I1,A1)') '(F20.',ip,')'
