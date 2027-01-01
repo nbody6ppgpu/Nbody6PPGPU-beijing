@@ -82,8 +82,9 @@
      &                            TIDAL(3)*X(3,I)**2)
       END IF
 *
-*       Check optional Plummer potential.
-      IF (KZ(14).EQ.4.OR.KZ(14).EQ.3) THEN
+*       Check optional Plummer potential (#14 = 4 only: for #14 = 3 the
+*       work done by the Plummer force is already accumulated in ETIDE).
+      IF (KZ(14).EQ.4) THEN
           RI2 = AP2
           DO 50 K = 1,3
               RI2 = RI2 + X(K,I)**2
