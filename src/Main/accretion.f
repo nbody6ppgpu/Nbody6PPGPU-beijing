@@ -7,20 +7,24 @@
 *       by Taras Panamarev
 *
       INCLUDE 'common6.h'
-      REAL*8 R_TIDAL, E_kin, E_pot_bh, E_pot, E_corr_tmp,
+      REAL*8 R_TIDAL, E_kin, E_pot_bh, E_pot, E_corr_tmp, E_TOT,
      &       EPS, EPS_bh, EPS_bh2, RSB, RKB2, RKS2, R2, RR, NNB,
      &       X_IJ, Y_IJ, Z_IJ, VX_IJ, VY_IJ, VZ_IJ, V, TMP,
      &       A_EXT_I(3), ADOT_EXT_I(3), TEMP1, EPS_SS, EPS_SS2,
      &       DTR,DTR2HALF,DT_TMP,DT2HALF, DT3OVER6,RKS,XP(3),EPOT1
-     &       ,t_diss_on, raccr, semi
-*       Declarations for call of sev... routines
+     &       ,t_diss_on, raccr, semi,SEMIMAJOR,ECCEN,BETA,XMRATIO,
+     &       E_CRIT1, E_CRIT2, XM_DEBRIS, DELTA_M, XM_LOST, XE_LOST,
+     &       XMSUM, XE_LOST_TOT 
       real*4 b_rs1,b_rs2,b_l1,b_l2,b_te1,b_te2,b_rc1,b_rc2,b_m1,b_m2,
      &       b_mc1,b_mc2,b_ecc, b_a, b_p,
      &       s_rs, s_l, s_te, s_rc, s_m, s_mc
+*     &       ,FIRR(3) 
+
 *       Declarations for call of ksres_op routine
       REAL*8  Q(3),RDOT(3),R2DOT(3),R3DOT(3),R4DOT(3),R5DOT(3)
-*
+
       INTEGER ii, L, KW
+
 *      LOGICAL is_active
 *
 *     Time when accretion gets 'switched on' read as input
@@ -34,25 +38,29 @@
 *
       EPS_bh2 = EPS_bh**2
 *
-       E_pot = 0.0D0
-       E_kin = 0.0D0
-       E_pot_bh = 0.0D0
+      E_pot = 0.0D0
+      E_kin = 0.0D0
+      E_pot_bh = 0.0D0
 *
-*      No factor of 0.22 here, see warning in input.F (RSp Dec25).
-       R_TIDAL = RACCR
+      R_TIDAL = RACCR*((CMBH/0.10)**(1.0/3.0))
+*      R_TIDAL = 0.22*RACCR
+*
+      XE_LOST_TOT = 0.0D0 
 *
       iaccr = 0
 *	   
       K = I
+*
 *    Change x to x0, because x is predicted value
       RSB = SQRT(X0(1,K)**2+X0(2,K)**2+X0(3,K)**2)
-*
+*     
+
       IF (RSB.LT.R_TIDAL.and.RSB.ne.0.0) THEN
 *
             IF (K.GT.N) THEN 
 *             binary is being accreted:
              KSPAIR = K - N
-*
+             
              call KSRES_OP(KSPAIR,J1,J2,Q,RDOT,R2DOT,R3DOT,R4DOT,R5DOT)
 
              if (rank.eq.0) PRINT*, 'A BINARY IS ACCRETED', TTOT,
@@ -87,6 +95,9 @@
 *         
             ENDIF
 *       
+         XMRATIO = (CMBH/BODY(K))**(1.D0/3.D0)
+         XMSUM = CMBH + BODY(K)
+*        
          X_IJ = X0(1,K)
          Y_IJ = X0(2,K)
          Z_IJ = X0(3,K)
@@ -95,21 +106,64 @@
          VY_IJ = X0DOT(2,K)
          VZ_IJ = X0DOT(3,K)
 *
-         V = SQRT(VX_IJ**2+VY_IJ**2+VZ_IJ**2)         
+         V = DSQRT(VX_IJ**2+VY_IJ**2+VZ_IJ**2)         
 *
          R2 = X_IJ**2+Y_IJ**2+Z_IJ**2
-         RR = SQRT(R2)
+         RR = DSQRT(R2)
 *         
          RV_IJ = VX_IJ*X_IJ+VY_IJ*Y_IJ+VZ_IJ*Z_IJ
          TEMP1 = CMBH/(RR*R2)
 *
+         E_SPEC = 0.5D0*V*V - XMSUM/RR
+         
+         SEMIMAJOR = -XMSUM/(2.D0*E_SPEC)
+         ECCEN = DSQRT((1.D0-RR/SEMIMAJOR)**2+
+     &                  RV_IJ**2/(XMSUM*SEMIMAJOR))
+
+         BETA = R_TIDAL / (SEMIMAJOR*(1.D0-ECCEN))
+
+         E_CRIT1 = 1.D0 - (2.D0 / (BETA * XMRATIO))
+         E_CRIT2 = 1.D0 + (2.D0 / (BETA * XMRATIO)) 
+        
+
+         IF((KSTAR(K).EQ.13).OR.(KSTAR(K).EQ.14)) THEN
+             XM_DEBRIS = BODY(K)
+         ELSE      
+             IF((ECCEN.LT.E_CRIT1)) THEN
+                 XM_DEBRIS = BODY(K)
+         
+             ELSE IF((ECCEN.GT.E_CRIT1).AND.(ECCEN.LT.1.0)) THEN
+                 DELTA_M = BODY(K)*0.5*
+     &                            (1.0+0.5*BETA*(1-ECCEN)*XMRATIO)
+                 XM_DEBRIS = MIN(BODY(K),DELTA_M)
+
+             ELSE IF((ECCEN.GT.1.0).AND.(ECCEN.LT.E_CRIT2)) THEN
+                 DELTA_M = BODY(K)*0.5*
+     &                            (1.0+0.5*BETA*(1-ECCEN)*XMRATIO)
+                 XM_DEBRIS = MAX(0.0,DELTA_M)
+
+             ELSE
+                 XM_DEBRIS = 0.0
+         
+             END IF
+         END IF
+
+         XM_LOST = BODY(K) - XM_DEBRIS
+             
+         WRITE (98,98) TTOT,CMBH,NAME(K),KSTAR(K),BODY(K),E_SPEC,
+     &                 ECCEN, BETA, E_CRIT1, E_CRIT2, XM_DEBRIS,
+     &                 XM_LOST, R_TIDAL
+   98 FORMAT (2E16.7,I10,I4,9E18.7)
+         CALL FLUSH(98) 
+
+
 *	 External force from BH acting on a particle		 
 *         
          A_EXT_I(1) = -TeMP1*X_IJ
          A_EXT_I(2) = -TeMP1*Y_IJ
          A_EXT_I(3) = -TeMP1*Z_IJ
 *
-         ADOT_EXT_I(1) = -TeMP1*(VX_IJ-3.0*RV_IJ*X_IJ/R2)
+          ADOT_EXT_I(1) = -TeMP1*(VX_IJ-3.0*RV_IJ*X_IJ/R2)
          ADOT_EXT_I(2) = -TeMP1*(VY_IJ-3.0*RV_IJ*Y_IJ/R2)
          ADOT_EXT_I(3) = -TeMP1*(VZ_IJ-3.0*RV_IJ*Z_IJ/R2)
 *            print *, "before sev_one_star:", s_rs, s_l, s_te, kw
@@ -118,9 +172,11 @@
 *            print *, "after sev_one_star:", s_rs, s_l, s_te, kw
          WRITE (28, 99) TTOT,CMBH,NAME(K),KSTAR(K),BODY(K),
      &      (X0(J,K),J=1,3),(X0DOT(J,K),J=1,3),S_RS,S_L,S_TE
-   99 FORMAT(' Sin ',1P,2E16.6,I10,I4,10E18.6)
+!     &      RR,V,E_SPEC,ECCEN,BETA,E_CRIT1,E_CRIT2,XM_DEBRIS 
+   99 FORMAT(' Sin ',1P,2E16.7,I10,I4,10E18.7)
          CALL FLUSH(28)
-                     
+               
+            
 * !!!     PUT HERE STARDISC ON/OFF CRITERIUM
 *
          E_KIN = 0.5*BODY(K)*(X0DOT(1,K)**2+X0DOT(2,K)**2+X0DOT(3,K)**2)
@@ -146,25 +202,30 @@
               DT = TIME - T0(ii)
               DT1 = 1.5D0*DT
               DT2 = 2.0D0*DT
-              X(1:3,ii) = ((FDOT(1:3,ii)*DT + F(1:3,ii))*DT + 
+              X(1:3,ii) = ((FDOT(1:3,ii)*DT + F(1:3,ii))*DT +
      &                     X0DOT(1:3,ii))*DT + X0(1:3,ii)
-              XDOT(1:3,ii) = (FDOT(1:3,ii)*DT1 + F(1:3,ii))*DT2 + 
+              XDOT(1:3,ii) = (FDOT(1:3,ii)*DT1 + F(1:3,ii))*DT2 +
      &                     X0DOT(1:3,ii)
               RKB2 = X(1,ii)**2+X(2,ii)**2+X(3,ii)**2
               TMP = TMP - BODY(ii)/SQRT(RKB2+EPS_bh2)
               RKS2 = (X0(1,K)-X(1,ii))**2+(X0(2,K)-X(2,ii))**2+
      &               (X0(3,K)-X(3,ii))**2
               TMP = TMP + BODY(ii)/SQRT(RKS2+EPS_ss2)
-           END IF
+           END IF      
  20     CONTINUE 
 *
 *       !Accrete the mass of a star:
-        CMBH = CMBH + BODY(K)
+
+        CMBH = CMBH + XM_DEBRIS
+
+*       !Keep CMBH mass constant
+        !CMBH = CMBH
+
 *       NUM_ACCR = NUM_ACCR+1
 *
 *		!Create zero-mass particle and put the accreted star very far away from the cluster:
 *        E_POT = EPOT1
-       E_POT = -BODY(K)*TMP
+        E_POT = -BODY(K)*TMP
         E_CORR_TMP = E_KIN + E_POT + E_POT_BH
         E_CORR = E_CORR + E_CORR_TMP
 *
@@ -280,4 +341,3 @@
       RETURN
 
       END
-
