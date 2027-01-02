@@ -104,6 +104,7 @@
          FILE(241) ='chain.241'
       END IF
       FILE(97) = 'vrot.97'
+      FILE(98) = 'TDE.98'
 #ifdef PARALLEL
       if(rank.eq.0) then
 #endif
@@ -181,6 +182,8 @@
       OPEN (UNIT=27,STATUS=FILESTAT,FORM='FORMATTED',FILE=FILE(27),
      &             ACCESS='APPEND')
       OPEN (UNIT=28,STATUS=FILESTAT,FORM='FORMATTED',FILE=FILE(28),
+     &             ACCESS='APPEND')
+      OPEN (UNIT=98,STATUS=FILESTAT,FORM='FORMATTED',FILE=FILE(98),
      &             ACCESS='APPEND')
       END IF
 
